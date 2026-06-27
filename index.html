@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>リセット15 入力 | むらさき整骨院</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple: #6B4F9E;
+    --purple-light: #EDE8F7;
+    --purple-dark: #4A3470;
+    --green: #2E9E6B;
+    --yellow: #D4960A;
+    --red: #C0392B;
+    --gray-50: #F8F7FC;
+    --gray-100: #EFEFEF;
+    --gray-400: #9E9E9E;
+    --gray-600: #555;
+    --text: #1A1A2E;
+  }
+
+  body {
+    font-family: -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: var(--gray-50);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  header {
+    background: var(--purple);
+    color: white;
+    padding: 20px 20px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  header p {
+    font-size: 11px;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  main {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray-600);
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  label .req { color: var(--red); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="date"],
+  textarea {
+    width: 100%;
+    border: 1.5px solid var(--gray-100);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--gray-50);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--purple);
+    background: white;
+  }
+  textarea { resize: none; line-height: 1.6; }
+
+  /* タイプ選択 */
+  .type-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .type-btn {
+    border: 2px solid var(--gray-100);
+    border-radius: 12px;
+    background: white;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .type-btn.selected {
+    border-color: var(--purple);
+    background: var(--purple-light);
+    color: var(--purple-dark);
+  }
+  .type-badge {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 22px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .type-btn.selected .type-badge { background: var(--purple-dark); }
+
+  /* 提案結果 */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .result-btn {
+    border: 2px solid var(--gray-100);
+    border-radius: 12px;
+    background: white;
+    padding: 14px 4px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--gray-600);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .result-btn .emoji { display: block; font-size: 22px; margin-bottom: 4px; }
+  .result-btn[data-val="成約"].selected { border-color: var(--green); background: #E6F6EE; color: var(--green); }
+  .result-btn[data-val="保留"].selected { border-color: var(--yellow); background: #FEF8E7; color: var(--yellow); }
+  .result-btn[data-val="断り"].selected { border-color: var(--red); background: #FDECEA; color: var(--red); }
+
+  /* Submit */
+  #submitBtn {
+    width: 100%;
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    letter-spacing: 0.02em;
+  }
+  #submitBtn:active { transform: scale(0.98); }
+  #submitBtn:disabled { background: #B0A0CC; cursor: not-allowed; }
+
+  /* Toast */
+  #toast {
+    display: none;
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: white;
+    border-radius: 14px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  #toast.success { background: var(--green); }
+  #toast.error { background: var(--red); }
+  #toast.show { display: block; }
+
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--gray-400);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🩺 リセット15 入力</h1>
+  <p>むらさき整骨院 ｜ タイプ別データ収集</p>
+</header>
+
+<main>
+
+  <!-- 患者ID -->
+  <div class="card">
+    <label>患者ID／日付 <span class="req">*</span></label>
+    <input type="text" id="patientId" placeholder="例：田中様_0627" autocomplete="off">
+  </div>
+
+  <!-- 提案日 -->
+  <div class="card">
+    <label>提案日</label>
+    <input type="date" id="proposalDate">
+  </div>
+
+  <!-- タイプ -->
+  <div class="card">
+    <label>タイプ <span class="req">*</span></label>
+    <div class="type-grid">
+      <button class="type-btn" data-val="Aタイプ（改善スピード）" onclick="selectType(this)">
+        <span class="type-badge">A</span>改善スピード
+      </button>
+      <button class="type-btn" data-val="Bタイプ（安心）" onclick="selectType(this)">
+        <span class="type-badge">B</span>安心
+      </button>
+      <button class="type-btn" data-val="Cタイプ（効率）" onclick="selectType(this)">
+        <span class="type-badge">C</span>効率
+      </button>
+      <button class="type-btn" data-val="Dタイプ（自立）" onclick="selectType(this)">
+        <span class="type-badge">D</span>自立
+      </button>
+      <button class="type-btn" data-val="Eタイプ（健康維持）" onclick="selectType(this)">
+        <span class="type-badge">E</span>健康維持
+      </button>
+    </div>
+  </div>
+
+  <!-- 使ったトーク -->
+  <div class="card">
+    <label>使ったトーク・キーワード</label>
+    <textarea id="talkKeyword" rows="3" placeholder="例：改善スピードを強調、〇〇の事例を話した"></textarea>
+  </div>
+
+  <!-- 刺さったポイント -->
+  <div class="card">
+    <label>刺さったポイント</label>
+    <textarea id="hitPoint" rows="2" placeholder="例：「早く治したい」という言葉に共感"></textarea>
+  </div>
+
+  <!-- 患者の反応 -->
+  <div class="card">
+    <label>患者の反応・声</label>
+    <textarea id="reaction" rows="2" placeholder="例：「それなら続けられそう」と前向きな反応"></textarea>
+  </div>
+
+  <!-- 提案結果 -->
+  <div class="card">
+    <label>提案結果 <span class="req">*</span></label>
+    <div class="result-grid">
+      <button class="result-btn" data-val="成約" onclick="selectResult(this)">
+        <span class="emoji">✅</span>成約
+      </button>
+      <button class="result-btn" data-val="保留" onclick="selectResult(this)">
+        <span class="emoji">🕐</span>保留
+      </button>
+      <button class="result-btn" data-val="断り" onclick="selectResult(this)">
+        <span class="emoji">❌</span>断り
+      </button>
+    </div>
+  </div>
+
+  <!-- 改善メモ -->
+  <div class="card">
+    <label>改善メモ（次回こう変える）</label>
+    <textarea id="improveMemo" rows="2" placeholder="例：最初に不安をもっと引き出してから提案する"></textarea>
+  </div>
+
+  <button id="submitBtn" onclick="handleSubmit()">📝 Notionに保存する</button>
+
+  <footer>担当者：川久保 先生 固定</footer>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+  // 今日の日付セット
+  document.getElementById('proposalDate').value = new Date().toISOString().slice(0, 10);
+
+  let selectedType = '';
+  let selectedResult = '';
+
+  function selectType(btn) {
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedType = btn.dataset.val;
+  }
+
+  function selectResult(btn) {
+    document.querySelectorAll('.result-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedResult = btn.dataset.val;
+  }
+
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + type;
+    setTimeout(() => { t.className = ''; }, 3000);
+  }
+
+  async function handleSubmit() {
+    const patientId = document.getElementById('patientId').value.trim();
+    const proposalDate = document.getElementById('proposalDate').value;
+    const talkKeyword = document.getElementById('talkKeyword').value.trim();
+    const hitPoint = document.getElementById('hitPoint').value.trim();
+    const reaction = document.getElementById('reaction').value.trim();
+    const improveMemo = document.getElementById('improveMemo').value.trim();
+
+    if (!patientId || !selectedType || !selectedResult) {
+      showToast('⚠️ 患者ID・タイプ・提案結果は必須です', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '保存中...';
+
+    const prompt = `
+以下のデータをNotionのデータソース（collection://3bed1973-3314-49e6-8ea7-e40604707e19）に1件追加してください。
+
+properties:
+- 患者ID／日付: "${patientId}"
+- date:提案日:start: "${proposalDate}"
+- date:提案日:is_datetime: 0
+- タイプ: "${selectedType}"
+- 使ったトーク・キーワード: "${talkKeyword}"
+- 刺さったポイント: "${hitPoint}"
+- 患者の反応・声: "${reaction}"
+- 担当者: "川久保"
+- 提案結果: "${selectedResult}"
+- 改善メモ（次回こう変える）: "${improveMemo}"
+
+Notion MCPのnotion-create-pagesツールを使って追加し、成功したら「SUCCESS」とだけ返してください。失敗したら「FAILED: 理由」と返してください。
+    `.trim();
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          mcp_servers: [
+            { type: 'url', url: 'https://mcp.notion.com/mcp', name: 'notion-mcp' }
+          ],
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await res.json();
+      const text = (data.content || [])
+        .filter(b => b.type === 'text')
+        .map(b => b.text)
+        .join('');
+
+      if (text.includes('SUCCESS')) {
+        showToast('✅ Notionに保存しました！', 'success');
+        // フォームリセット
+        document.getElementById('patientId').value = '';
+        document.getElementById('proposalDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('talkKeyword').value = '';
+        document.getElementById('hitPoint').value = '';
+        document.getElementById('reaction').value = '';
+        document.getElementById('improveMemo').value = '';
+        document.querySelectorAll('.type-btn, .result-btn').forEach(b => b.classList.remove('selected'));
+        selectedType = '';
+        selectedResult = '';
+      } else {
+        showToast('⚠️ 保存に失敗しました', 'error');
+        console.error(text);
+      }
+    } catch(e) {
+      showToast('⚠️ 通信エラー: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📝 Notionに保存する';
+    }
+  }
+</script>
+</body>
+</html>
